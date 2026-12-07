@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- Tagging tools: `tag_image`, `tag_media`, `get_media_tags`, `set_media_tags` and
+  `list_tags`.
+- Image-search tools: `index_media`, `find_similar_media` and `search_media`.
+- `auto_tag` and `auto_index` on `upload_file` and `create_upload_url`.
+- `tags` and `match` filters on `list_media`, and image `tags` in its results.
+
+### Changed
+
+- Built on `dreep` Python SDK 0.2.x and `dreep` npm SDK 0.5.x, which the new tools need.
+
 ## [0.2.0]
 
 ### Changed

@@ -20,7 +20,7 @@ def test_contract_file_is_up_to_date() -> None:
 def test_contract_has_every_tool_with_annotations() -> None:
     contract = anyio.run(export_contract.build_contract)
     tools = {tool["name"]: tool for tool in contract["tools"]}
-    assert len(tools) == 16
+    assert len(tools) == 24
     assert tools["delete_media"]["annotations"]["destructiveHint"] is True
     assert tools["list_media"]["annotations"]["readOnlyHint"] is True
     assert "transform" in tools["upload_file"]["inputSchema"]["properties"]

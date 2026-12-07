@@ -15,7 +15,7 @@ test("the server serves exactly the Python server's tools", async () => {
     tools.map((tool) => tool.name),
     RAW_CONTRACT.tools.map((tool) => tool.name),
   );
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 24);
   for (const tool of tools) {
     const expected = CONTRACT.tools.find((t) => t.name === tool.name);
     assert.equal(tool.description, expected?.description);
@@ -29,7 +29,7 @@ test("delete tools are opt-in", async () => {
   const { tools } = await client.listTools();
   const hidden = await client.callTool({ name: "delete_media", arguments: { media_id: "m" } });
   await client.close();
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 22);
   assert.deepEqual(tools.filter((t) => DELETE_TOOLS.includes(t.name)), []);
   assert.equal(hidden.isError, true);
 });

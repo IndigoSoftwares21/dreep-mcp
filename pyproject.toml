@@ -27,7 +27,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Typing :: Typed",
 ]
-dependencies = ["dreep>=0.1.1,<0.2", "mcp>=2.3,<3", "uvicorn>=0.30"]
+dependencies = ["dreep>=0.2.0,<0.3", "mcp>=2.3,<3", "uvicorn>=0.30"]
 
 [project.scripts]
 dreep-mcp = "dreep_mcp._cli:main"

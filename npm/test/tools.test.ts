@@ -7,6 +7,7 @@ import { afterEach, test } from "node:test";
 
 import {
   ASSET_ID,
+  assetPayload,
   ASSET_URL,
   callError,
   callOk,
@@ -199,4 +200,119 @@ test("delete_preset reports what went", async () => {
   stubFetch(new Response(null, { status: 204 }));
   const result = await callOk("delete_preset", { preset_id: "p1" }, { allowDelete: true });
   assert.deepEqual(result, { id: "p1", deleted: true });
+});
+
+test("upload_file passes auto_tag and auto_index", async () => {
+  const requests = stubFetch(envelope(assetPayload({ tagStatus: "pending" }), 201));
+  const result = await callOk("upload_file", {
+    path: await scan(),
+    auto_tag: true,
+    auto_index: false,
+  });
+  assert.equal(formField(requests[0]?.body, "autoTag"), "true");
+  assert.equal(formField(requests[0]?.body, "autoIndex"), "false");
+  assert.equal(result.tag_status, "pending");
+});
+
+test("list_media passes tag filters", async () => {
+  const requests = stubFetch(
+    envelope({
+      assets: [{ id: ASSET_ID, url: ASSET_URL, type: "image/webp", tags: ["dog"] }],
+      pagination: { page: 1, limit: 10, total: 1 },
+    }),
+  );
+  const result = await callOk("list_media", { tags: ["dog", "beach"], match: "any" });
+  assert.deepEqual(result.assets[0].tags, ["dog"]);
+  assert.equal(requests[0]?.url.searchParams.get("tags"), "dog,beach");
+  assert.equal(requests[0]?.url.searchParams.get("match"), "any");
+});
+
+test("tag_image sends the file and returns tags", async () => {
+  const requests = stubFetch(
+    envelope({ tags: [{ name: "sneaker", confidence: 98.2 }], cached: false }),
+  );
+  const result = await callOk("tag_image", { path: await scan(), min_confidence: 80 });
+  assert.deepEqual(result.tags, [{ name: "sneaker", confidence: 98.2 }]);
+  assert.equal(result.cached, false);
+  assert.equal(formField(requests[0]?.body, "minConfidence"), "80");
+});
+
+test("tag_media and get_media_tags use the media tags endpoint", async () => {
+  const requests = stubFetch(
+    envelope({
+      tagStatus: "done",
+      tags: [{ name: "red", confidence: null, source: "manual" }],
+      cached: true,
+    }),
+    envelope({ tagStatus: "pending", tags: [] }),
+  );
+  const tagged = await callOk("tag_media", { media_id: ASSET_ID });
+  const read = await callOk("get_media_tags", { media_id: ASSET_ID });
+  assert.equal(tagged.tag_status, "done");
+  assert.equal(tagged.cached, true);
+  assert.equal(read.tag_status, "pending");
+  assert.deepEqual(
+    requests.map((request) => request.method),
+    ["POST", "GET"],
+  );
+});
+
+test("set_media_tags puts the complete list and wraps the result", async () => {
+  const requests = stubFetch(
+    envelope({ tags: [{ name: "summer sale", confidence: null, source: "manual" }] }),
+  );
+  const result = await callOk("set_media_tags", {
+    media_id: ASSET_ID,
+    tags: ["Summer Sale"],
+  });
+  assert.equal(requests[0]?.method, "PUT");
+  assert.deepEqual(JSON.parse(String(requests[0]?.body)), { tags: ["Summer Sale"] });
+  assert.equal(result.tags[0].name, "summer sale");
+});
+
+test("list_tags maps query to the Node SDK's search", async () => {
+  const requests = stubFetch(envelope({ tags: [{ name: "sneaker", imageCount: 12 }] }));
+  const result = await callOk("list_tags", { query: "sne", limit: 10 });
+  assert.equal(requests[0]?.url.searchParams.get("q"), "sne");
+  assert.equal(requests[0]?.url.searchParams.get("limit"), "10");
+  assert.deepEqual(result.tags, [{ name: "sneaker", image_count: 12 }]);
+});
+
+test("index_media and the search tools wrap their results", async () => {
+  const item = {
+    id: ASSET_ID,
+    url: ASSET_URL,
+    filename: "a.webp",
+    type: "image/webp",
+    sizeBytes: "56696",
+    assetType: "image",
+    folder: "products",
+    tags: ["sneaker", "red"],
+    score: 0.31,
+  };
+  const requests = stubFetch(
+    envelope({ indexStatus: "pending", cached: false }),
+    envelope({ assets: [item] }),
+    envelope({ assets: [item] }),
+  );
+  const indexed = await callOk("index_media", { media_id: ASSET_ID });
+  const similar = await callOk("find_similar_media", {
+    media_id: ASSET_ID,
+    limit: 8,
+    min_score: 0.8,
+  });
+  const searched = await callOk("search_media", { query: "red sneakers", limit: 5 });
+  assert.deepEqual(indexed, { index_status: "pending", cached: false });
+  assert.deepEqual(similar.assets[0].tags, ["sneaker", "red"]);
+  assert.equal(similar.assets[0].score, 0.31);
+  assert.equal(searched.assets[0].filename, "a.webp");
+  assert.equal(requests[1]?.url.searchParams.get("minScore"), "0.8");
+  assert.equal(requests[2]?.url.searchParams.get("q"), "red sneakers");
+});
+
+test("tagging rejects unsafe ids before sending", async () => {
+  const requests = stubFetch();
+  const message = await callError("tag_media", { media_id: "../usage" });
+  assert.match(message, /Invalid id/);
+  assert.equal(requests.length, 0);
 });

@@ -47,3 +47,12 @@ AssetUrl = Annotated[
     str,
     Field(description="The asset's delivery URL exactly as Dreep returned it (from upload/list)."),
 ]
+MediaId = Annotated[str, Field(description="The image's `id`.")]
+AutoTag = Annotated[
+    bool | None,
+    Field(description="Tag the image in the background once stored. Charged per image."),
+]
+AutoIndex = Annotated[
+    bool | None,
+    Field(description="Index the image for search once stored. Charged per image."),
+]

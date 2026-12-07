@@ -18,6 +18,8 @@ export interface PresignedUploadParams {
   autoCreateFolders?: boolean | undefined;
   transform?: TransformParams | undefined;
   presetKey?: string | undefined;
+  autoTag?: boolean | undefined;
+  autoIndex?: boolean | undefined;
 }
 
 /** Streams a file to storage. The URL is absolute, so no API key goes with it. */
@@ -70,6 +72,8 @@ export const uploadPresigned = async (
     key: params.key,
     folderId: params.folderId,
     autoCreateFolders: params.autoCreateFolders,
+    autoTag: params.autoTag,
+    autoIndex: params.autoIndex,
   });
   if (!presigned.alreadyExists && presigned.uploadUrl) {
     await putFile(presigned.uploadUrl, params);

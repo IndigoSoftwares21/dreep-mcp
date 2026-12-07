@@ -14,6 +14,7 @@ from dreep_mcp._tool_host import ToolHost
 from dreep_mcp._tools_media import register_media_tools
 from dreep_mcp._tools_processing import register_processing_tools
 from dreep_mcp._tools_project import register_project_tools
+from dreep_mcp._tools_tags import register_tag_tools
 from dreep_mcp._tools_uploads import register_upload_tools
 from dreep_mcp._tools_urls import register_url_tools
 from dreep_mcp._version import __version__
@@ -22,6 +23,7 @@ TOOL_GROUPS: Final[tuple[Callable[[ToolHost], None], ...]] = (
     register_upload_tools,
     register_media_tools,
     register_processing_tools,
+    register_tag_tools,
     register_url_tools,
     register_project_tools,
 )
@@ -36,6 +38,10 @@ Dreep stores, transforms and delivers images, videos, audio and documents.
   transform. Nothing is re-uploaded: the CDN transforms on the fly.
 - For assets in signed folders, use build_signed_url.
 - remove_background, extract_text (OCR) and convert_document each take a file.
+- tag_image tags a file without storing it; tag_media, get_media_tags and
+  set_media_tags work on a stored image. list_tags lists the project's tags.
+- index_media, find_similar_media and search_media find images by a
+  description; index_media is charged, search is free.
 - Folders and presets organise the project; get_usage reports storage.
 - Delete tools exist only when the server sets DREEP_MCP_ALLOW_DELETE; deletes
   are permanent, so confirm with the user first.

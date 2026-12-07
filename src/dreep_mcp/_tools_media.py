@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
+from dreep.types import TagMatch
 from pydantic import Field
 
 from dreep_mcp import _annotations as hints
@@ -26,15 +27,30 @@ def register_media_tools(host: ToolHost) -> None:
         recursive: Annotated[
             bool | None, Field(description="Include assets in subfolders of the folder.")
         ] = None,
+        tags: Annotated[
+            list[str] | None,
+            Field(description="Only images carrying these tags (up to 10). Files never match."),
+        ] = None,
+        match: Annotated[
+            TagMatch | None,
+            Field(description="'all' (default) needs every tag, 'any' needs one."),
+        ] = None,
     ) -> dict[str, Any]:
         """Lists ready assets, newest first, with `pagination.total` across all pages.
 
-        Each asset has `id`, `url`, `filename`, `mimetype`, `size_bytes` and `folder`.
-        There is no text search: page through and filter by filename or folder.
+        Each asset has `id`, `url`, `filename`, `mimetype`, `size_bytes`, `folder` and,
+        for images, `tags`. Filter by folder and tags; use search_media to find images
+        by a description.
         """
         return await run(
             client.list_media(
-                page=page, limit=limit, folder=folder, folder_id=folder_id, recursive=recursive
+                page=page,
+                limit=limit,
+                folder=folder,
+                folder_id=folder_id,
+                recursive=recursive,
+                tags=tags,
+                match=match,
             )
         )
 

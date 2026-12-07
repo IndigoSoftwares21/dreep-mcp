@@ -78,6 +78,8 @@ KEY_URL: Final = "url"
 KEY_DELETED: Final = "deleted"
 KEY_ID: Final = "id"
 KEY_PRESETS: Final = "presets"
+KEY_TAGS: Final = "tags"
+KEY_ASSETS: Final = "assets"
 KEY_TEXT: Final = "text"
 #: A preset without an output format is rejected by the API (verified live).
 FORMAT_KEY: Final = "format"

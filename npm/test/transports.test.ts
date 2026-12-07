@@ -30,7 +30,7 @@ test("end to end over stdio", async () => {
     arguments: { url: "https://cdn.example.com/a.jpg", transform: { format: "avif" } },
   });
   await client.close();
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 24);
   assert.deepEqual(result.structuredContent, { url: "https://cdn.example.com/a.jpg?format=avif" });
 });
 
@@ -74,7 +74,7 @@ test("end to end over HTTP with the token", async () => {
     arguments: { path: "/etc/hosts" },
   });
   await client.close();
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 22);
   assert.equal(result.isError, true);
   assert.match(JSON.stringify(result.content), /disabled on this transport/);
 });

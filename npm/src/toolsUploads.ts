@@ -10,6 +10,8 @@ interface UploadFileArgs extends FileArgs, FolderTargetArgs {
   key?: string;
   transform?: TransformArg;
   preset_key?: string;
+  auto_tag?: boolean;
+  auto_index?: boolean;
 }
 
 interface CreateUploadUrlArgs extends FolderTargetArgs {
@@ -18,6 +20,8 @@ interface CreateUploadUrlArgs extends FolderTargetArgs {
   filename?: string;
   key?: string;
   content_hash?: string;
+  auto_tag?: boolean;
+  auto_index?: boolean;
 }
 
 interface ConfirmUploadArgs {
@@ -34,6 +38,8 @@ export const uploadTools = ({ client, settings }: ToolDeps): ToolHandlers => ({
       ...folderTarget(args),
       transform: toSdkTransform(args.transform),
       presetKey: args.preset_key,
+      autoTag: args.auto_tag,
+      autoIndex: args.auto_index,
     };
     if (file.kind === "path" && file.size > CONTRACT.limits.presignedThresholdBytes) {
       return uploadPresigned(client, {
@@ -59,6 +65,8 @@ export const uploadTools = ({ client, settings }: ToolDeps): ToolHandlers => ({
       key: args.key,
       ...folderTarget(args),
       contentHash: args.content_hash,
+      autoTag: args.auto_tag,
+      autoIndex: args.auto_index,
     }),
 
   confirm_upload: (args: ConfirmUploadArgs) =>

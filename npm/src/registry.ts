@@ -7,6 +7,7 @@ import { toResult } from "./serialize.js";
 import { mediaTools } from "./toolsMedia.js";
 import { processingTools } from "./toolsProcessing.js";
 import { projectTools } from "./toolsProject.js";
+import { tagsTools } from "./toolsTags.js";
 import { uploadTools } from "./toolsUploads.js";
 import { urlTools } from "./toolsUrls.js";
 import type { ToolDeps, ToolHandler } from "./toolTypes.js";
@@ -72,6 +73,7 @@ export const createRegistry = (deps: ToolDeps): ToolRegistry => {
     ...uploadTools(deps),
     ...mediaTools(deps),
     ...processingTools(deps),
+    ...tagsTools(deps),
     ...urlTools(deps),
     ...projectTools(deps),
   };

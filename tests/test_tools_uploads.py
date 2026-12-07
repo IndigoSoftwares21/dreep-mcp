@@ -44,6 +44,22 @@ async def test_upload_from_path_returns_the_asset(make_server: MakeServer, tmp_p
     assert b"jpeg-bytes" in rec.last.content
 
 
+async def test_upload_passes_auto_tag_and_auto_index(
+    make_server: MakeServer, tmp_path: Path
+) -> None:
+    image = tmp_path / "hero.jpg"
+    image.write_bytes(b"jpeg-bytes")
+    rec = Recorder(envelope(asset_payload(tagStatus="pending"), 201))
+    result = await call_ok(
+        make_server(rec),
+        "upload_file",
+        {"path": str(image), "auto_tag": True, "auto_index": False},
+    )
+    fields = form_fields(rec.last)
+    assert (fields["autoTag"], fields["autoIndex"]) == ("true", "false")
+    assert result["tag_status"] == "pending"
+
+
 async def test_upload_inline_content(make_server: MakeServer) -> None:
     rec = Recorder(envelope(asset_payload(), 201))
     content = base64.b64encode(b"hello").decode()
@@ -87,9 +103,17 @@ async def test_create_upload_url_and_confirm(make_server: MakeServer) -> None:
     presigned = await call_ok(
         server,
         "create_upload_url",
-        {"content_type": "video/mp4", "size_bytes": 2048, "filename": "clip.mp4"},
+        {
+            "content_type": "video/mp4",
+            "size_bytes": 2048,
+            "filename": "clip.mp4",
+            "auto_tag": True,
+            "auto_index": True,
+        },
     )
     assert presigned["upload_url"] == "https://storage.example/put"
+    assert body_json(rec.requests[0])["autoTag"] is True
+    assert body_json(rec.requests[0])["autoIndex"] is True
     assert presigned["already_exists"] is False
     asset = await call_ok(
         server, "confirm_upload", {"upload_id": "up_2", "transform": {"format": "webm"}}
