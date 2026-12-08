@@ -23,11 +23,21 @@ async def test_list_media_passes_filters_and_returns_pagination(make_server: Mak
         )
     )
     result = await call_ok(
-        make_server(rec), "list_media", {"page": 2, "limit": 10, "folder": "avatars"}
+        make_server(rec),
+        "list_media",
+        {
+            "page": 2,
+            "limit": 10,
+            "folder": "avatars",
+            "tags": ["dog", "beach"],
+            "match": "any",
+        },
     )
     assert result["pagination"] == {"page": 2, "limit": 10, "total": 11}
     assert result["assets"][0]["mimetype"] == "image/webp"
     assert rec.last.url.params["folder"] == "avatars"
+    assert rec.last.url.params["tags"] == "dog,beach"
+    assert rec.last.url.params["match"] == "any"
 
 
 async def test_delete_media_when_allowed(make_server: MakeServer) -> None:

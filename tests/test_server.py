@@ -13,7 +13,16 @@ from tests.conftest import MakeServer
 pytestmark = pytest.mark.anyio
 
 DELETE_TOOLS = {"delete_media", "delete_preset"}
-READ_TOOLS = {"list_media", "list_folders", "list_presets", "get_usage"}
+READ_TOOLS = {
+    "list_media",
+    "list_folders",
+    "list_presets",
+    "get_usage",
+    "get_media_tags",
+    "list_tags",
+    "find_similar_media",
+    "search_media",
+}
 LOCAL_TOOLS = {"build_delivery_url", "build_signed_url"}
 
 
@@ -44,11 +53,11 @@ async def test_annotations_tell_clients_what_is_safe(make_server: MakeServer) ->
 
 async def test_every_tool_is_described(make_server: MakeServer) -> None:
     tools = await _tools(make_server(allow_delete=True))
-    assert len(tools) == 16
+    assert len(tools) == 24
     assert all(tool.description for tool in tools.values())  # type: ignore[attr-defined]
 
 
 async def test_server_identifies_itself() -> None:
     assert "build_delivery_url" in INSTRUCTIONS
-    assert len(TOOL_GROUPS) == 5
+    assert len(TOOL_GROUPS) == 6
     assert ToolHost.__dataclass_fields__.keys() == {"server", "client", "settings"}

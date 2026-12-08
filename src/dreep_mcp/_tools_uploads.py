@@ -31,6 +31,8 @@ def register_upload_tools(host: ToolHost) -> None:
         key: p.ObjectKey = None,
         folder_id: p.FolderId = None,
         auto_create_folders: p.AutoCreateFolders = None,
+        auto_tag: p.AutoTag = None,
+        auto_index: p.AutoIndex = None,
         transform: p.Transform = None,
         preset_key: p.PresetKey = None,
     ) -> dict[str, Any]:
@@ -38,7 +40,8 @@ def register_upload_tools(host: ToolHost) -> None:
 
         The result's `url` is the ready-to-use delivery URL. Files over 100 MB stream
         straight to storage through a presigned upload. A transform given here is
-        applied before storage and replaces the original.
+        applied before storage and replaces the original. `auto_tag` and `auto_index`
+        run once the image is stored; both are charged per image.
         """
         file = resolve_file(settings, path, content_base64, filename)
         upload = (
@@ -53,6 +56,8 @@ def register_upload_tools(host: ToolHost) -> None:
                 key=key,
                 folder_id=folder_id,
                 auto_create_folders=auto_create_folders,
+                auto_tag=auto_tag,
+                auto_index=auto_index,
                 transform=to_sdk_transform(transform),
                 preset_key=preset_key,
             )
@@ -68,6 +73,8 @@ def register_upload_tools(host: ToolHost) -> None:
         key: p.ObjectKey = None,
         folder_id: p.FolderId = None,
         auto_create_folders: p.AutoCreateFolders = None,
+        auto_tag: p.AutoTag = None,
+        auto_index: p.AutoIndex = None,
         content_hash: Annotated[
             str | None,
             Field(description="Hex SHA-256 of the file; skips the upload if Dreep has it."),
@@ -88,6 +95,8 @@ def register_upload_tools(host: ToolHost) -> None:
                 key=key,
                 folder_id=folder_id,
                 auto_create_folders=auto_create_folders,
+                auto_tag=auto_tag,
+                auto_index=auto_index,
                 content_hash=content_hash,
             )
         )

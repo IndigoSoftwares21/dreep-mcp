@@ -7,6 +7,8 @@ interface ListMediaArgs {
   folder?: string;
   folder_id?: string;
   recursive?: boolean;
+  tags?: string[];
+  match?: "all" | "any";
 }
 
 export const mediaTools = ({ client }: ToolDeps): ToolHandlers => ({
@@ -17,6 +19,8 @@ export const mediaTools = ({ client }: ToolDeps): ToolHandlers => ({
       folder: args.folder,
       folderId: args.folder_id,
       recursive: args.recursive,
+      tags: args.tags,
+      match: args.match,
     });
     return {
       // Python's model calls this field `mimetype`; the Node SDK keeps the wire's `type`.

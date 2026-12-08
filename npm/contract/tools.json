@@ -1,5 +1,5 @@
 {
-  "instructions": "Dreep stores, transforms and delivers images, videos, audio and documents.\n\n- Upload with upload_file (a local path, or base64 content). The result's `url`\n  is the delivery URL; always use URLs exactly as Dreep returns them, never\n  build one by hand (projects can be on a custom CDN domain).\n- To resize, crop, convert or compress, call build_delivery_url with a\n  transform. Nothing is re-uploaded: the CDN transforms on the fly.\n- For assets in signed folders, use build_signed_url.\n- remove_background, extract_text (OCR) and convert_document each take a file.\n- Folders and presets organise the project; get_usage reports storage.\n- Delete tools exist only when the server sets DREEP_MCP_ALLOW_DELETE; deletes\n  are permanent, so confirm with the user first.\n",
+  "instructions": "Dreep stores, transforms and delivers images, videos, audio and documents.\n\n- Upload with upload_file (a local path, or base64 content). The result's `url`\n  is the delivery URL; always use URLs exactly as Dreep returns them, never\n  build one by hand (projects can be on a custom CDN domain).\n- To resize, crop, convert or compress, call build_delivery_url with a\n  transform. Nothing is re-uploaded: the CDN transforms on the fly.\n- For assets in signed folders, use build_signed_url.\n- remove_background, extract_text (OCR) and convert_document each take a file.\n- tag_image tags a file without storing it; tag_media, get_media_tags and\n  set_media_tags work on a stored image. list_tags lists the project's tags.\n- index_media, find_similar_media and search_media find images by a\n  description; index_media is charged, search is free.\n- Folders and presets organise the project; get_usage reports storage.\n- Delete tools exist only when the server sets DREEP_MCP_ALLOW_DELETE; deletes\n  are permanent, so confirm with the user first.\n",
   "limits": {
     "maxInlineBytes": 20971520,
     "presignedThresholdBytes": 104857600
@@ -1829,6 +1829,32 @@
             "description": "False to require the folder path to exist already.",
             "title": "Auto Create Folders"
           },
+          "auto_index": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Index the image for search once stored. Charged per image.",
+            "title": "Auto Index"
+          },
+          "auto_tag": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tag the image in the background once stored. Charged per image.",
+            "title": "Auto Tag"
+          },
           "content_hash": {
             "anyOf": [
               {
@@ -2075,6 +2101,79 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
+      "description": "The indexed images that look most like this one, best first, as `assets`. Free.\n\nThe image itself isn't returned. It must be indexed first; similar images\nusually score 0.8 and up.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Most results to return.",
+            "title": "Limit"
+          },
+          "media_id": {
+            "description": "An indexed image's `id`.",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "min_score": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Leave out matches scoring below this, 0 to 1.",
+            "title": "Min Score"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "find_similar_mediaArguments",
+        "type": "object"
+      },
+      "name": "find_similar_media"
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "A stored image's saved tags and whether background tagging has finished. Free.",
+      "inputSchema": {
+        "properties": {
+          "media_id": {
+            "description": "The image's `id`.",
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "get_media_tagsArguments",
+        "type": "object"
+      },
+      "name": "get_media_tags"
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
       "description": "Storage consumed and image, file and folder counts for the project.",
       "inputSchema": {
         "properties": {},
@@ -2082,6 +2181,30 @@
         "type": "object"
       },
       "name": "get_usage"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Indexes a stored image for find_similar_media and search_media.\n\nCharged per image unless already indexed. Uploads can pass auto_index instead.",
+      "inputSchema": {
+        "properties": {
+          "media_id": {
+            "description": "The image's `id`.",
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "index_mediaArguments",
+        "type": "object"
+      },
+      "name": "index_media"
     },
     {
       "annotations": {
@@ -2134,7 +2257,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Lists ready assets, newest first, with `pagination.total` across all pages.\n\nEach asset has `id`, `url`, `filename`, `mimetype`, `size_bytes` and `folder`.\nThere is no text search: page through and filter by filename or folder.",
+      "description": "Lists ready assets, newest first, with `pagination.total` across all pages.\n\nEach asset has `id`, `url`, `filename`, `mimetype`, `size_bytes`, `folder` and,\nfor images, `tags`. Filter by folder and tags; use search_media to find images\nby a description.",
       "inputSchema": {
         "properties": {
           "folder": {
@@ -2177,6 +2300,23 @@
             "description": "Assets per page.",
             "title": "Limit"
           },
+          "match": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all",
+                  "any"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "'all' (default) needs every tag, 'any' needs one.",
+            "title": "Match"
+          },
           "page": {
             "anyOf": [
               {
@@ -2203,6 +2343,22 @@
             "default": null,
             "description": "Include assets in subfolders of the folder.",
             "title": "Recursive"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only images carrying these tags (up to 10). Files never match.",
+            "title": "Tags"
           }
         },
         "title": "list_mediaArguments",
@@ -2222,6 +2378,48 @@
         "type": "object"
       },
       "name": "list_presets"
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "The project's tags with image counts, most used first. Free.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Most tags to return.",
+            "title": "Limit"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only tags starting with this text, for autocomplete.",
+            "title": "Query"
+          }
+        },
+        "title": "list_tagsArguments",
+        "type": "object"
+      },
+      "name": "list_tags"
     },
     {
       "annotations": {
@@ -2336,12 +2534,193 @@
     },
     {
       "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Finds indexed images by a plain-language description, best first, as `assets`. Free.\n\nWorks without tags; only images indexed with index_media (or auto_index) can\nmatch. Text matches usually score 0.2 to 0.35.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Most results to return.",
+            "title": "Limit"
+          },
+          "min_score": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Leave out matches scoring below this, 0 to 1.",
+            "title": "Min Score"
+          },
+          "query": {
+            "description": "What to find, e.g. 'red sneakers on a white background'.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "search_mediaArguments",
+        "type": "object"
+      },
+      "name": "search_media"
+    },
+    {
+      "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Uploads an image, video, audio file or document to Dreep and returns the asset.\n\nThe result's `url` is the ready-to-use delivery URL. Files over 100 MB stream\nstraight to storage through a presigned upload. A transform given here is\napplied before storage and replaces the original.",
+      "description": "Replaces an image's tags with your list, and returns the saved `tags`. Free.",
+      "inputSchema": {
+        "properties": {
+          "media_id": {
+            "description": "The image's `id`.",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "tags": {
+            "description": "The complete tag list; anything else is removed. Up to 50 tags of letters, numbers, spaces and hyphens. An empty list removes every tag.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "media_id",
+          "tags"
+        ],
+        "title": "set_media_tagsArguments",
+        "type": "object"
+      },
+      "name": "set_media_tags"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Tags an image without storing it, and returns `tags` and whether it was `cached`.\n\nEach tag has `name` and `confidence`. Charged per image unless cached. To keep\ntags on an image already in Dreep, use tag_media instead.",
+      "inputSchema": {
+        "properties": {
+          "content_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "File content, base64-encoded (20 MB max). Requires filename.",
+            "title": "Content Base64"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filename to store, e.g. 'hero.jpg'. Defaults to the path's name.",
+            "title": "Filename"
+          },
+          "min_confidence": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Leave out tags Dreep is less sure of than this.",
+            "title": "Min Confidence"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path of a local file to send. Give this or content_base64, not both.",
+            "title": "Path"
+          }
+        },
+        "title": "tag_imageArguments",
+        "type": "object"
+      },
+      "name": "tag_image"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Tags a stored image now and saves the tags on it.\n\nReturns `tag_status`, the saved `tags`, and whether it was `cached`. Charged\nper image unless already tagged; tags you set yourself are kept.",
+      "inputSchema": {
+        "properties": {
+          "media_id": {
+            "description": "The image's `id`.",
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "tag_mediaArguments",
+        "type": "object"
+      },
+      "name": "tag_media"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Uploads an image, video, audio file or document to Dreep and returns the asset.\n\nThe result's `url` is the ready-to-use delivery URL. Files over 100 MB stream\nstraight to storage through a presigned upload. A transform given here is\napplied before storage and replaces the original. `auto_tag` and `auto_index`\nrun once the image is stored; both are charged per image.",
       "inputSchema": {
         "$defs": {
           "TransformInput": {
@@ -2703,6 +3082,32 @@
             "default": null,
             "description": "False to require the folder path to exist already.",
             "title": "Auto Create Folders"
+          },
+          "auto_index": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Index the image for search once stored. Charged per image.",
+            "title": "Auto Index"
+          },
+          "auto_tag": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tag the image in the background once stored. Charged per image.",
+            "title": "Auto Tag"
           },
           "content_base64": {
             "anyOf": [

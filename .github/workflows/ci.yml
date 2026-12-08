@@ -32,7 +32,14 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
+          # While the SDK release this branch needs is unpublished, CI installs
+          # it from the paired branch. Unset DREEP_SDK_REF once it is on PyPI.
+          if [ -n "$DREEP_SDK_REF" ]; then
+            python -m pip install "git+https://github.com/IndigoSoftwares21/dreep-python.git@${DREEP_SDK_REF}"
+          fi
           python -m pip install -e . --group dev
+        env:
+          DREEP_SDK_REF: ${{ vars.DREEP_SDK_REF }}
       - name: Quality gate
         run: bash scripts/quality_gate.sh
         env:
