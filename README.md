@@ -36,6 +36,8 @@ Ask your agent things like:
 > *"Convert `contract.docx` to PDF and give me a link that expires in an hour."*
 >
 > *"Cut the background out of `product.jpg` and show it on white."*
+>
+> *"Tag every image in `marketing/2026`, then find the ones with a red sneaker."*
 
 ## Contents
 
@@ -58,7 +60,7 @@ flowchart LR
 ```
 
 1. Your MCP client starts `dreep-mcp` on your machine (stdio), or connects to one you host (streamable HTTP).
-2. The agent sees 14 tools (16 with deletes enabled), each with a typed JSON schema that lists every valid transform value, so it calls them correctly the first time.
+2. The agent sees 22 tools (24 with deletes enabled), each with a typed JSON schema that lists every valid transform value, so it calls them correctly the first time.
 3. Each tool calls the official Dreep SDK ([Node](https://github.com/IndigoSoftwares21/dreep-js) or [Python](https://github.com/IndigoSoftwares21/dreep-python)), which talks to the Dreep API with your key. Delivery and signed URLs are built locally, with no API call.
 4. Results come back as structured JSON. Every asset carries the delivery `url` exactly as Dreep returned it, custom CDN domain included.
 
@@ -259,10 +261,10 @@ Without `--host` it binds to `127.0.0.1`, and it refuses to bind to any other ad
 
 | Tool | What it does | Kind |
 | :- | :- | :- |
-| `upload_file` | Uploads an image, video, audio file or document from a local path or base64 content, optionally transforming it before storage. Files over 100 MB stream straight to storage. | writes |
+| `upload_file` | Uploads an image, video, audio file or document from a local path or base64 content, optionally transforming it before storage and tagging or indexing it after. Files over 100 MB stream straight to storage. | writes |
 | `create_upload_url` | Starts a presigned upload for bytes the server can't read (PUT them, then confirm). | writes |
 | `confirm_upload` | Finalises a presigned upload and returns the asset. | writes |
-| `list_media` | Lists assets with pagination, filtered by folder. | read-only |
+| `list_media` | Lists assets with pagination, filtered by folder and tags. | read-only |
 | `remove_background` | Cuts the subject out of an image and stores a transparent PNG or WebP. | writes |
 | `extract_text` | OCR for images and PDFs. On the Python server, optionally with line blocks and bounding boxes (`include_blocks`). | writes |
 | `convert_document` | Word ↔ PDF, Excel, PowerPoint, CSV, or a PDF page to PNG/JPEG. | writes |
@@ -272,6 +274,14 @@ Without `--host` it binds to `127.0.0.1`, and it refuses to bind to any other ad
 | `list_folders` | Lists folders with their paths and access control. | read-only |
 | `create_preset` | Saves a named transform for reuse. | writes |
 | `list_presets` | Lists saved presets. | read-only |
+| `tag_image` | Tags an image without storing it. | writes |
+| `tag_media` | Tags a stored image and saves the tags on it. | writes |
+| `get_media_tags` | Reads a stored image's tags. | read-only |
+| `set_media_tags` | Replaces a stored image's tags with your list. | writes |
+| `list_tags` | Lists the project's tags with image counts. | read-only |
+| `index_media` | Indexes an image for similar and text search. | writes |
+| `find_similar_media` | Finds indexed images that look like a stored image. | read-only |
+| `search_media` | Finds indexed images by a plain-language description. | read-only |
 | `get_usage` | Storage used and image, file and folder counts. | read-only |
 | `delete_media` | Permanently deletes an asset. **Only when `DREEP_MCP_ALLOW_DELETE` is set.** | destructive |
 | `delete_preset` | Deletes a preset. **Only when `DREEP_MCP_ALLOW_DELETE` is set.** | destructive |
